@@ -28,6 +28,7 @@ private val DarkColorScheme = darkColorScheme(
     onSurfaceVariant = TextMutedDark,
     surfaceContainer = PurpleContainerLow,
     surfaceContainerHigh = PurpleContainerHigh,
+    surfaceContainerHighest = PurpleContainerHigh,
     outline = OutlineDark
 )
 
