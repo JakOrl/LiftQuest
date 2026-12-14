@@ -62,6 +62,12 @@ class LiftQuestRepository(
 
     suspend fun updateAchievement(achievement: Achievement) = achievementDao.update(achievement)
 
+    suspend fun resetAll() {
+        workoutDao.deleteAll()
+        userProfileDao.update(UserProfile())
+        achievementDao.lockAll()
+    }
+
     suspend fun seedIfNeeded() {
         if (exerciseDao.count() == 0) {
             exerciseDao.insertAll(sampleExercises)

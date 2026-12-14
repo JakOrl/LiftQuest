@@ -19,6 +19,9 @@ interface AchievementDao {
     @Update
     suspend fun update(achievement: Achievement)
 
+    @Query("UPDATE achievements SET isUnlocked = 0, unlockedAtMillis = 0")
+    suspend fun lockAll()
+
     @Query("SELECT * FROM achievements")
     fun getAll(): Flow<List<Achievement>>
 
