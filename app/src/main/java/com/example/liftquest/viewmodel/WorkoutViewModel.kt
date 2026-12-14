@@ -13,6 +13,7 @@ import com.example.liftquest.data.local.Workout
 import com.example.liftquest.data.local.WorkoutSet
 import com.example.liftquest.domain.Rank
 import com.example.liftquest.domain.XpEngine
+import com.example.liftquest.domain.achievementsSatisfied
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -185,6 +186,22 @@ class WorkoutViewModel(private val repository: LiftQuestRepository) : ViewModel(
             val before = XpEngine.levelInfo(profile.totalXp)
             val after = XpEngine.levelInfo(newTotalXp)
 
+            val satisfied = achievementsSatisfied(
+                workoutCount = repository.getWorkoutCount(),
+                hasPersonalRecord = prCount > 0,
+                streak = newStreak,
+                rank = after.rank
+            )
+            val unlockedTitles = mutableListOf<String>()
+            for (achievement in repository.getAchievementsOnce()) {
+                if (!achievement.isUnlocked && achievement.id in satisfied) {
+                    repository.updateAchievement(
+                        achievement.copy(isUnlocked = true, unlockedAtMillis = now)
+                    )
+                    unlockedTitles.add(achievement.title)
+                }
+            }
+
             val summary = WorkoutSummary(
                 totalXp = totalXp,
                 setXp = setXpTotal,
@@ -196,7 +213,8 @@ class WorkoutViewModel(private val repository: LiftQuestRepository) : ViewModel(
                 streak = newStreak,
                 levelBefore = before.level,
                 levelAfter = after.level,
-                rankUp = if (after.rank.ordinal > before.rank.ordinal) after.rank else null
+                rankUp = if (after.rank.ordinal > before.rank.ordinal) after.rank else null,
+                newAchievements = unlockedTitles
             )
             _state.update { it.copy(saving = false, summary = summary) }
         }

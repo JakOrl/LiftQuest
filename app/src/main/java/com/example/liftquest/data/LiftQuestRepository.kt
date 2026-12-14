@@ -46,6 +46,8 @@ class LiftQuestRepository(
     fun getSetsForWorkout(workoutId: Int): Flow<List<WorkoutSet>> =
         workoutSetDao.getSetsForWorkout(workoutId)
 
+    suspend fun getWorkoutCount(): Int = workoutDao.count()
+
     suspend fun getRecentWeights(exerciseId: Int, limit: Int = 20): List<Double> =
         workoutSetDao.getRecentWeights(exerciseId, limit)
 

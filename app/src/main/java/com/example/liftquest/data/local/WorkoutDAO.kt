@@ -17,6 +17,9 @@ interface WorkoutDao {
     @Query("SELECT * FROM workouts ORDER BY dateMillis DESC")
     fun getAll(): Flow<List<Workout>>
 
+    @Query("SELECT COUNT(*) FROM workouts")
+    suspend fun count(): Int
+
     @Query("SELECT * FROM workouts WHERE id = :id")
     suspend fun getById(id: Int): Workout?
 }
