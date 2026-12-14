@@ -2,6 +2,7 @@ package com.example.liftquest
 
 import android.app.Application
 import com.example.liftquest.data.LiftQuestRepository
+import com.example.liftquest.data.SettingsRepository
 import com.example.liftquest.data.local.AppDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,6 +24,8 @@ class LiftQuestApplication : Application() {
             database.achievementDao()
         )
     }
+
+    val settings by lazy { SettingsRepository(this) }
 
     override fun onCreate() {
         super.onCreate()
