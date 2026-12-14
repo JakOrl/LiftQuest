@@ -8,16 +8,19 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.liftquest.LiftQuestApplication
 import com.example.liftquest.data.LiftQuestRepository
 import com.example.liftquest.data.local.UserProfile
+import com.example.liftquest.data.local.Workout
 import com.example.liftquest.domain.LevelInfo
 import com.example.liftquest.domain.Rank
 import com.example.liftquest.domain.XpEngine
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 //==========================================
 // Home UI state
@@ -25,7 +28,8 @@ import kotlinx.coroutines.launch
 data class HomeUiState(
     val levelInfo: LevelInfo,
     val totalXp: Int,
-    val streak: Int
+    val streak: Int,
+    val recentWorkouts: List<Workout> = emptyList()
 )
 
 //==========================================
@@ -33,13 +37,15 @@ data class HomeUiState(
 //==========================================
 class HomeViewModel(private val repository: LiftQuestRepository) : ViewModel() {
 
-    val uiState: StateFlow<HomeUiState> = repository.profile
-        .map { profile ->
+    val uiState: StateFlow<HomeUiState> = combine(repository.profile, repository.workouts) { profile, workouts ->
             val totalXp = profile?.totalXp ?: 0
+            val daysSince = LocalDate.now().toEpochDay() - (profile?.lastWorkoutDay ?: 0L)
+            val streak = if (daysSince > 1) 0 else (profile?.currentStreak ?: 0)
             HomeUiState(
                 levelInfo = XpEngine.levelInfo(totalXp),
                 totalXp = totalXp,
-                streak = profile?.currentStreak ?: 0
+                streak = streak,
+                recentWorkouts = workouts.take(5)
             )
         }
         .stateIn(

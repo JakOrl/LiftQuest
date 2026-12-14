@@ -15,6 +15,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.liftquest.navigation.AppNavigation
+import com.example.liftquest.navigation.Screen
 import com.example.liftquest.navigation.bottomNavItems
 
 //==========================================
@@ -28,7 +29,7 @@ fun LiftQuestApp() {
 
     Scaffold(
         bottomBar = {
-            NavigationBar {
+            if (currentRoute != Screen.Workout.route) NavigationBar {
                 bottomNavItems.forEach { screen ->
                     NavigationBarItem(
                         selected = currentRoute == screen.route,

@@ -34,11 +34,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.liftquest.data.local.Workout
 import com.example.liftquest.domain.Rank
 import com.example.liftquest.ui.components.RankBadge
 import com.example.liftquest.ui.components.RankUpCelebration
 import com.example.liftquest.ui.theme.Gold80
 import com.example.liftquest.viewmodel.HomeViewModel
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 //==========================================
 // Title font
@@ -50,6 +54,7 @@ private val TitleFont = FontFamily(Typeface.create("sans-serif-condensed", Typef
 //==========================================
 @Composable
 fun HomeScreen(
+    onStartWorkout: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory)
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -148,12 +153,13 @@ fun HomeScreen(
         }
 
         Button(
-            onClick = {},
-            enabled = false,
+            onClick = onStartWorkout,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Start workout (coming soon)")
+            Text("Start workout")
         }
+
+        RecentWorkouts(workouts = state.recentWorkouts)
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(
@@ -184,6 +190,39 @@ fun HomeScreen(
 
     rankUp?.let { rank ->
         RankUpCelebration(rank = rank, onDismiss = viewModel::dismissRankUp)
+    }
+}
+
+//==========================================
+// Recent workouts
+//==========================================
+@Composable
+private fun RecentWorkouts(workouts: List<Workout>) {
+    val format = SimpleDateFormat("EEE d MMM, HH:mm", Locale.getDefault())
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(text = "Recent workouts", style = MaterialTheme.typography.titleMedium)
+            if (workouts.isEmpty()) {
+                Text(
+                    text = "No workouts yet. Start one to earn XP.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            workouts.forEach { workout ->
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(
+                        text = format.format(Date(workout.dateMillis)),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Text(
+                        text = "${workout.durationSeconds / 60} min  \u00B7  +${workout.xpEarned} XP",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
     }
 }
 

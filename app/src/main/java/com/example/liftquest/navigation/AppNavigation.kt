@@ -9,6 +9,7 @@ import com.example.liftquest.ui.screens.ExercisesScreen
 import com.example.liftquest.ui.screens.HomeScreen
 import com.example.liftquest.ui.screens.ProgressScreen
 import com.example.liftquest.ui.screens.SettingsScreen
+import com.example.liftquest.ui.screens.WorkoutScreen
 
 //==========================================
 // Navigation graph
@@ -20,9 +21,14 @@ fun AppNavigation(navController: NavHostController, modifier: Modifier = Modifie
         startDestination = Screen.Home.route,
         modifier = modifier
     ) {
-        composable(Screen.Home.route) { HomeScreen() }
+        composable(Screen.Home.route) {
+            HomeScreen(onStartWorkout = { navController.navigate(Screen.Workout.route) })
+        }
         composable(Screen.Exercises.route) { ExercisesScreen() }
         composable(Screen.Progress.route) { ProgressScreen() }
         composable(Screen.Settings.route) { SettingsScreen() }
+        composable(Screen.Workout.route) {
+            WorkoutScreen(onClose = { navController.popBackStack() })
+        }
     }
 }
