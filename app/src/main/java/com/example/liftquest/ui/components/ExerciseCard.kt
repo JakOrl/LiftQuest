@@ -1,5 +1,6 @@
 package com.example.liftquest.ui.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,12 +18,13 @@ import com.example.liftquest.data.local.Exercise
 // Exercise card
 //==========================================
 @Composable
-fun ExerciseCard(exercise: Exercise, modifier: Modifier = Modifier) {
-    Card(modifier = modifier.fillMaxWidth()) {
+fun ExerciseCard(exercise: Exercise, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+    val clickModifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
+    Card(modifier = modifier.fillMaxWidth().then(clickModifier)) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(text = exercise.name, style = MaterialTheme.typography.titleMedium)
             Text(
-                text = exercise.muscleGroup,
+                text = if (exercise.isCustom) "${exercise.muscleGroup}  \u00B7  Custom" else exercise.muscleGroup,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.secondary
             )
