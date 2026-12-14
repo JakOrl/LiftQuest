@@ -23,6 +23,9 @@ interface WorkoutSetDao {
     @Query("SELECT * FROM workout_sets")
     fun getAllSets(): Flow<List<WorkoutSet>>
 
+    @Query("SELECT weightKg FROM workout_sets WHERE exerciseId = :exerciseId ORDER BY id DESC LIMIT :limit")
+    suspend fun getRecentWeights(exerciseId: Int, limit: Int): List<Double>
+
     @Query("SELECT MAX(weightKg) FROM workout_sets WHERE exerciseId = :exerciseId")
     suspend fun getBestWeight(exerciseId: Int): Double?
 }
