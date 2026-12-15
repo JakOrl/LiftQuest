@@ -14,14 +14,13 @@ Most gym trackers are spreadsheets with a UI. They record numbers but give littl
 
 | Feature | Description |
 |---|---|
-| Exercise library | Sample exercises grouped by muscle group, with the option to add your own |
-| Workout logging | Record sets, reps and weight for each exercise in a session |
+| Exercise library | 19 sample exercises filtered by muscle group, a details screen with your stats, and a form to add (and delete) custom exercises |
+| Workout logging | Record sets, reps and weight for each exercise in a session, with a summary of the XP earned and recent workouts on the home screen |
 | XP and levels | Earn XP for every set, personal record, finished workout and training streak |
-| Personal ranks | Bronze, Silver, Gold, Platinum and Diamond tiers based on your level |
-| Achievements | Unlockable badges for milestones such as first workout or a 7-day streak |
-| Progress charts | Visualise weight lifted and XP over time |
-| Reminders | Scheduled workout notifications |
-| Settings | Theme and reminder preferences |
+| Personal ranks | Bronze, Silver, Gold, Platinum and Diamond tiers based on your level, each with an animated gem badge and a rank-up celebration |
+| Achievements | Five unlockable milestones (first workout, 10 workouts, first personal record, 7-day streak, Silver rank) shown as locked or unlocked |
+| Progress chart | Line chart of your best weight per workout for any exercise you have logged |
+| Settings | Dark mode switch (remembered between launches) and a reset-all-data option |
 
 ## XP and rank system
 
@@ -30,7 +29,8 @@ Most gym trackers are spreadsheets with a UI. They record numbers but give littl
 | Completed set | 10 to 30 |
 | New personal record | +50 |
 | Finished workout | +100 |
-| Daily streak bonus | +10 per day, capped at 50 |
+| Daily streak bonus | +10 per day in a row, capped at 50 |
+| Weight adjustment | Set XP is multiplied by 0.7 to 1.5 compared with your usual weight for that exercise. It only applies once you have logged 6 sets of it, so new users are never penalised |
 
 Level `n` needs `100 x n` XP.
 
@@ -51,12 +51,16 @@ Level `n` needs `100 x n` XP.
 | Navigation | Navigation Compose |
 | Architecture | MVVM (UI, ViewModel with StateFlow, Repository, Room) |
 | Database | Room (SQLite) |
-| Background work | WorkManager (reminders) |
-| Settings storage | DataStore |
+| Settings storage | DataStore (dark mode) |
 
 ## Database design
 
 Room entities: `Exercise`, `Workout`, `WorkoutSet`, `UserProfile`, `Achievement`.
+
+- A `Workout` has many `WorkoutSet` rows. Each set belongs to one `Exercise`, and deleting a workout or an exercise cascades to its sets.
+- `UserProfile` is a single row holding total XP, current streak and the last workout day. Level and rank are calculated from total XP, never stored.
+- `Achievement` rows are seeded as locked and updated when unlocked.
+- Sample exercises and the default achievements are seeded on first launch.
 
 ## Architecture
 
@@ -70,38 +74,36 @@ UI (Compose screens)
    Room database
 ```
 
-An `XpEngine` class holds the XP, level and rank rules so they stay separate from the UI.
+The `domain` package (`XpEngine`, `Rank`, `StreakEngine`) holds the XP, level and rank rules in plain Kotlin so they stay separate from the UI and can be unit tested.
+
+The streak currently uses a simple rule: a workout on the day after your last one adds 1, a second workout on the same day changes nothing, and a missed day resets it to 1. `StreakEngine` contains the fuller training-schedule and grace-day logic with unit tests, but it is not wired into the app yet (see Future work).
 
 ## Screens
 
-- Home / dashboard (level, XP bar, rank, streak)
-- Exercise library
-- Active workout and set logging
-- Progress charts
-- Achievements
-- Settings
+- Home: level, animated XP bar, rank gem, streak, recent workouts and the start workout button
+- Exercises: list with muscle group filters, exercise details and the add exercise form
+- Workout: choose exercises, log sets, finish and see the XP summary
+- Progress: weight chart per exercise and the achievements list
+- Settings: dark mode and reset data
 
+## Screenshots & Video
+
+<-- see screenshot folder -->
 ## Getting started
 
 1. Clone the repository.
 2. Open the project in Android Studio.
 3. Let Gradle sync.
-4. Run on an emulator or a physical device.
+4. Run on an emulator or a physical device (minSdk 35).
 
-## Roadmap
+Run the unit tests for the XP and streak rules with `./gradlew test`, or right-click the `test` folder in Android Studio and choose Run.
 
-- [ ] Project setup and dependencies
-- [ ] Data layer (entities, DAOs, database)
-- [ ] Exercise library
-- [ ] Workout logging
-- [ ] XP engine and levels
-- [ ] Ranks and rank-up animation
-- [ ] Achievements
-- [ ] Progress charts
-- [ ] Reminders
-- [ ] Settings and polish
+## Future work
 
-Possible extras if time allows: 3D rank-up animation, animated exercise demonstrations.
+- Daily and morning-of-workout reminders using WorkManager
+- First-launch onboarding to choose a weekly training schedule, with the full streak and grace-day rules from `StreakEngine`
+- Animated exercise demonstrations and remote image loading
+- Optional login and an opt-in leaderboard by rank (would need a backend)
 
 ## Author
 
